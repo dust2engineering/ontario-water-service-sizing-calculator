@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ontario Water Service Sizing Calculator | Dust 2 Engineering Inc.</title>
+<style>
+:root{color-scheme:dark}
+body{background:#0e1116;color:#e6e9ee;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:1.55rem;line-height:1.25;margin:.2em 0 .1em}
+h2{font-size:1.15rem;margin-top:1.6em;color:#ffd479}
+.sub{color:#9fb0c3;margin:.2em 0 1.2em}
+.card{background:#161b22;border:1px solid #2b333f;border-radius:12px;padding:18px;margin:14px 0}
+label{display:block;margin:.7em 0 .25em;color:#c8d3e0;font-size:.95rem}
+input,select{width:100%;box-sizing:border-box;background:#0e1116;color:#e6e9ee;border:1px solid #39424f;border-radius:8px;padding:9px;font-size:1rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+button{background:#f0a832;color:#14100a;border:0;border-radius:8px;padding:11px 18px;font-size:1rem;font-weight:600;cursor:pointer;margin-top:14px}
+pre{background:#0a0d11;border:1px solid #2b333f;border-radius:10px;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid #2b333f;padding:6px 8px;text-align:left}
+th{background:#1b212b}
+.small{color:#9fb0c3;font-size:.88rem}
+a{color:#7cc4ff}
+.pass{color:#7ee2a0}.fail{color:#ff9c9c}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Ontario Water Service Sizing Calculator</h1>
+<p class="sub">Fixture-unit total plus service/distribution sizing — OBC 2024 Table 7.6.3.2.-A and Appendix Table A-7.6.3.1.</p>
+<div class="card">
+<label>Use type for fixture-unit values</label><select id="use"><option value="private">Private</option><option value="public">Public</option></select>
+<div class="row"><div><label>Bathroom group, 6 LPF flush tank (private 3.6 FU / public — FU)</label><input id="f_bath_group" type="number" value="0" min="0"></div></div><div class="row"><div><label>Water closet, flush tank, 6 LPF or less (private 2.2 FU / public 2.2 FU)</label><input id="f_wc_tank_low" type="number" value="0" min="0"></div></div><div class="row"><div><label>Water closet, flush tank, over 6 LPF (private 3.0 FU / public 5.0 FU)</label><input id="f_wc_tank_high" type="number" value="0" min="0"></div></div><div class="row"><div><label>Bathtub, with or without shower head (private 1.4 FU / public 4.0 FU)</label><input id="f_bathtub" type="number" value="0" min="0"></div></div><div class="row"><div><label>Lavatory, 8.3 L/min or less (private 0.7 FU / public 2.0 FU)</label><input id="f_lavatory" type="number" value="0" min="0"></div></div><div class="row"><div><label>Lavatory, over 8.3 L/min (private 1.0 FU / public 2.0 FU)</label><input id="f_lavatory_high" type="number" value="0" min="0"></div></div><div class="row"><div><label>Shower head, 9.5 L/min or less, per head (private 1.4 FU / public 4.0 FU)</label><input id="f_shower" type="number" value="0" min="0"></div></div><div class="row"><div><label>Shower head, over 9.5 L/min, per head (private 2.0 FU / public 4.0 FU)</label><input id="f_shower_high" type="number" value="0" min="0"></div></div><div class="row"><div><label>Kitchen sink, domestic, 8.3 L/min or less (private 1.4 FU / public 1.4 FU)</label><input id="f_kitchen_dom" type="number" value="0" min="0"></div></div><div class="row"><div><label>Kitchen sink, commercial, per faucet (private — FU / public 4.0 FU)</label><input id="f_kitchen_com" type="number" value="0" min="0"></div></div><div class="row"><div><label>Dishwasher, domestic (hot water load) (private 1.4 FU / public — FU)</label><input id="f_dishwasher" type="number" value="0" min="0"></div></div><div class="row"><div><label>Clothes washer, 3.5 kg (private 1.4 FU / public 3.0 FU)</label><input id="f_washer_small" type="number" value="0" min="0"></div></div>
+<div class="row"><div><label>Street pressure range</label><select id="rng"><option value="0">200–310 kPa (30–45 psi)</option><option value="1">311–413 kPa (46–60 psi)</option><option value="2">Over 413 kPa (over 60 psi)</option></select></div>
+<div><label>Developed length of the water system (m)</label><input id="len" type="number" value="30"></div></div>
+<button onclick="calc()">Size the water service</button>
+<pre id="out">Enter fixture counts.</pre>
+</div>
+<div class="card"><h2>Method</h2>
+<p>Total the hydraulic loads from OBC Table 7.6.3.2.-A, then read Appendix Table
+A-7.6.3.1 at your street-pressure range and developed length (rounded up): each row is a
+service / distribution size pair and the cell is the fixture units it can serve. Water
+service pipe is never smaller than NPS 3/4 (7.6.3.4.(1)). The web form carries the 12
+most common fixtures; the data file and CLI carry 21, and the full Table -A is in the
+Code. Loads beyond the table need a detailed engineering design.</p></div>
+<p class="small">Free tool by <b>Dust 2 Engineering Inc.</b>, Mississauga, Ontario — building permit
+drawings for restaurants and small commercial projects across the GTA, stamped by an Ontario P.Eng.
+Flat rate $3,500–$5,000. Questions or a project to discuss: open an issue in this repository.</p>
+</div>
+<script>
+
+const DATA = {"lengths_m": [12, 18, 24, 30, 46, 61, 76, 91, 122, 152, 183, 213, 244, 274, 305], "appendix_table_A_7_6_3_1": {"200-310 kPa (30-45 psi)": {"3/4 / 1/2": [6, 5, 4, 3, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0], "3/4 / 3/4": [18, 16, 14, 12, 9, 6, 5, 5, 4, 4, 3, 2, 2, 2, 1], "3/4 / 1": [29, 25, 23, 21, 17, 15, 13, 12, 10, 9, 7, 6, 6, 6, 6], "1 / 1": [36, 31, 27, 25, 20, 17, 15, 13, 12, 10, 8, 6, 6, 6, 6], "1-1/2 / 1-1/4": [90, 68, 57, 48, 38, 32, 28, 25, 21, 18, 15, 12, 12, 11, 11], "1-1/2 / 1-1/2": [151, 124, 105, 91, 70, 57, 49, 45, 36, 31, 26, 23, 21, 20, 20], "2 / 1-1/2": [151, 151, 132, 110, 80, 64, 53, 46, 38, 32, 27, 23, 21, 20, 20], "2 / 2": [359, 329, 292, 265, 217, 185, 164, 147, 124, 96, 70, 61, 57, 54, 51], "2-1/2 / 2-1/2": [445, 418, 390, 370, 330, 300, 280, 265, 240, 220, 198, 175, 158, 143, 133]}, "311-413 kPa (46-60 psi)": {"3/4 / 1/2": [8, 7, 6, 5, 4, 3, 2, 2, 1, 1, 1, 0, 0, 0, 0], "3/4 / 3/4": [21, 21, 19, 17, 14, 11, 9, 8, 6, 5, 4, 4, 3, 3, 3], "1 / 1": [42, 42, 41, 36, 30, 25, 23, 20, 18, 15, 12, 10, 9, 8, 8], "1-1/2 / 1-1/4": [83, 83, 83, 83, 66, 52, 44, 39, 33, 29, 24, 20, 19, 17, 16], "1-1/2 / 1-1/2": [151, 151, 151, 151, 128, 105, 90, 78, 62, 52, 42, 38, 35, 32, 30], "2 / 1-1/2": [151, 151, 151, 151, 150, 117, 98, 84, 67, 55, 42, 38, 35, 32, 30], "2 / 2": [359, 359, 359, 359, 359, 318, 280, 250, 205, 165, 142, 123, 110, 102, 94], "2-1/2 / 2-1/2": [611, 611, 610, 580, 535, 500, 470, 440, 400, 365, 335, 315, 285, 267, 250]}, "over 413 kPa (over 60 psi)": {"3/4 / 1/2": [8, 8, 7, 6, 5, 4, 3, 3, 2, 1, 1, 1, 1, 1, 0], "3/4 / 3/4": [21, 21, 21, 21, 17, 13, 11, 10, 8, 7, 6, 6, 5, 4, 4], "1 / 1": [42, 42, 42, 42, 38, 32, 29, 26, 22, 18, 14, 13, 12, 12, 11], "1-1/2 / 1-1/4": [83, 83, 83, 83, 83, 74, 62, 54, 43, 34, 26, 25, 23, 22, 21], "1-1/2 / 1-1/2": [151, 151, 151, 151, 151, 151, 130, 113, 88, 73, 51, 51, 46, 43, 40], "2 / 1-1/2": [151, 151, 151, 151, 151, 151, 142, 122, 98, 82, 64, 51, 46, 43, 40], "2 / 2": [359, 359, 359, 359, 359, 359, 359, 340, 288, 245, 204, 172, 153, 141, 129], "2-1/2 / 2-1/2": [611, 611, 611, 611, 611, 611, 610, 570, 510, 460, 430, 404, 380, 356, 329]}}, "fixtures_table_7_6_3_2_A_subset": [{"key": "bath_group", "label": "Bathroom group, 6 LPF flush tank", "private_total_fu": 3.6, "public_total_fu": null}, {"key": "wc_tank_low", "label": "Water closet, flush tank, 6 LPF or less", "private_total_fu": 2.2, "public_total_fu": 2.2}, {"key": "wc_tank_high", "label": "Water closet, flush tank, over 6 LPF", "private_total_fu": 3.0, "public_total_fu": 5.0}, {"key": "bathtub", "label": "Bathtub, with or without shower head", "private_total_fu": 1.4, "public_total_fu": 4.0}, {"key": "lavatory", "label": "Lavatory, 8.3 L/min or less", "private_total_fu": 0.7, "public_total_fu": 2.0}, {"key": "lavatory_high", "label": "Lavatory, over 8.3 L/min", "private_total_fu": 1.0, "public_total_fu": 2.0}, {"key": "shower", "label": "Shower head, 9.5 L/min or less, per head", "private_total_fu": 1.4, "public_total_fu": 4.0}, {"key": "shower_high", "label": "Shower head, over 9.5 L/min, per head", "private_total_fu": 2.0, "public_total_fu": 4.0}, {"key": "kitchen_dom", "label": "Kitchen sink, domestic, 8.3 L/min or less", "private_total_fu": 1.4, "public_total_fu": 1.4}, {"key": "kitchen_com", "label": "Kitchen sink, commercial, per faucet", "private_total_fu": null, "public_total_fu": 4.0}, {"key": "dishwasher", "label": "Dishwasher, domestic (hot water load)", "private_total_fu": 1.4, "public_total_fu": null}, {"key": "washer_small", "label": "Clothes washer, 3.5 kg", "private_total_fu": 1.4, "public_total_fu": 3.0}, {"key": "washer_large", "label": "Clothes washer, 6.8 kg (public)", "private_total_fu": null, "public_total_fu": 4.0}, {"key": "hose_half", "label": "Hose bibb, NPS 1/2", "private_total_fu": 2.5, "public_total_fu": 2.5}, {"key": "hose_34", "label": "Hose bibb, NPS 3/4", "private_total_fu": 3.0, "public_total_fu": 6.0}, {"key": "urinal_tank", "label": "Urinal, flush tank", "private_total_fu": 3.0, "public_total_fu": 3.0}, {"key": "urinal_meter", "label": "Urinal, self-closing metering valve", "private_total_fu": 2.0, "public_total_fu": 4.0}, {"key": "bar_sink", "label": "Bar sink", "private_total_fu": 1.0, "public_total_fu": 2.0}, {"key": "laundry_sink", "label": "Laundry sink, 1 or 2 compartments", "private_total_fu": 1.4, "public_total_fu": 1.4}, {"key": "service_sink", "label": "Service or mop sink", "private_total_fu": null, "public_total_fu": 3.0}, {"key": "fountain", "label": "Drinking fountain / water cooler", "private_total_fu": null, "public_total_fu": 0.25}], "rules": ["7.6.3.4.(1): water service pipe not less than NPS 3/4.", "Table A-7.6.3.1 columns are the maximum length of the water distribution system in metres; round the actual developed length up to the next column.", "Where the total fixture units exceed the table values, the system must be designed by a detailed engineering design method (note to Table A-7.6.3.1).", "7.6.3.3.(1): where static pressure at a fixture may exceed 550 kPa, a pressure-reducing valve shall limit it to 550 kPa.", "Direct-flush-valve water closets and urinals use Tables 7.6.3.2.-B/-C instead of Table -A; fixtures not listed use Table -D (by supply pipe size).", "For 1-2 dwelling unit buildings, Table 7.6.3.4 gives an alternative velocity-based sizing (conditions in 7.6.3.4.(5): entry pressure at least 200 kPa, system length not over 90 m)."], "table_7_6_3_4": {"columns": "maximum hydraulic load (FU) at design velocity", "velocities_m_s": [3.0, 2.4, 1.5], "rows": {"1/2": [8, 7, 4], "3/4": [21, 16, 9], "1": [43, 31, 18], "1-1/4": [83, 57, 30]}}, "source": "OBC 2024 Part 7 (Table 7.6.3.2.-A, Table 7.6.3.4, Appendix Table A-7.6.3.1) via ontario.ca 2024 Building Code Compendium Part 7 and the City of Kingston OBC water service sizing form, verified 2026-11-15"};
+const RANGES = ['200-310 kPa (30-45 psi)','311-413 kPa (46-60 psi)','over 413 kPa (over 60 psi)'];
+function calc(){
+  const use=document.getElementById('use').value, col = use==='private' ? 'private_total_fu' : 'public_total_fu';
+  let total=0, s='';
+  for(const f of DATA.fixtures_table_7_6_3_2_A_subset){
+    const el=document.getElementById('f_'+f.key); if(!el) continue;
+    const n=+el.value||0; if(!n) continue;
+    const fu=f[col];
+    if(fu===null){ s+='WARNING: '+f.label+' has no '+use+' value in Table 7.6.3.2.-A — skipped\n'; continue; }
+    total += fu*n; s+='  '+f.label+': '+n+' x '+fu+' = '+(fu*n).toFixed(2)+' FU\n';
+  }
+  s+='Total hydraulic load: '+total.toFixed(2)+' FU\n';
+  const len=+document.getElementById('len').value, lengths=DATA.lengths_m;
+  const ci=lengths.findIndex(L=>L>=len);
+  if(ci<0){ s+='Developed length beyond the table (305 m). Detailed engineering design required.'; document.getElementById('out').textContent=s; return; }
+  const rng=RANGES[+document.getElementById('rng').value];
+  s+='Design length column: '+lengths[ci]+' m; street pressure range: '+rng+'\n';
+  const table=DATA.appendix_table_A_7_6_3_1[rng];
+  let first=null;
+  for(const combo in table){ const cap=table[combo][ci];
+    if(cap>=total){ s+='  Service / distribution NPS '+combo+': capacity '+cap+' FU OK\n'; if(!first) first=[combo,cap]; } }
+  s+= first ? 'RESULT: smallest listed combination is NPS '+first[0]+' (service / distribution), capacity '+first[1]+' FU'
+            : 'No table combination carries this load — detailed engineering design method required.';
+  document.getElementById('out').textContent=s;
+}
+
+</script>
+</body>
+</html>
